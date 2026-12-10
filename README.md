@@ -8,9 +8,9 @@ una plantilla de maqueta.
 
 ![Storefront](docs/screenshots/home.png)
 
-> **Estado:** la versión 3 (checkout multi-pasarela, envíos, reseñas, wishlist, Docker) se escribió en
-> modo «solo escritura» y está **pendiente de comprobación**: ver [`docs/VERIFICACION.md`](docs/VERIFICACION.md).
-> Las capturas de abajo son reales pero de la versión anterior.
+> **Estado:** la versión 3 (checkout multi-pasarela, envíos, reseñas, wishlist, Docker) ya tiene
+> lockfile, `typecheck`, `lint`, `build` de `web` y los **22 tests de API** verificados (ver
+> [`docs/VERIFICACION.md`](docs/VERIFICACION.md)). Las capturas de abajo corresponden a la versión anterior.
 
 ## Capturas
 
@@ -48,16 +48,17 @@ una plantilla de maqueta.
 
 ### Capturas pendientes (se generan en la fase de comprobación)
 
-Checkout con dirección, envío, cupón y selector de pasarela · pantalla de pago simulado · confirmación ·
-reseñas en el detalle de producto · favoritos · panel de reseñas · métodos de envío · ajustes de pasarelas.
+Hero carrusel · checkout con dirección, envío, cupón y selector de pasarela · pantalla de pago simulado ·
+confirmación · reseñas en el detalle de producto · favoritos · panel de reseñas · métodos de envío · ajustes de pasarelas.
 
 ## Funcionalidades
 
 **Tienda**
+- **Hero tipo carrusel** (`web/src/components/hero.tsx`): portada multi-slide en UI (3 colecciones por defecto, extensible vía prop `slides?: HeroSlide[]`) con autoplay pausable, indicadores pill, contador, navegación por teclado y swipe táctil.
 - Catálogo con categorías, galería por producto y **variantes talla + color con stock propio**.
 - Carrito persistente (localStorage) y checkout con **dirección de envío, método de envío, cupón y pasarela**.
 - **Totales calculados siempre en el servidor** (en centavos): el navegador nunca fija precios.
-- **Wishlist** (favoritos) y **reseñas** con estrellas, distribución, «compra verificada» y moderación.
+- **Wishlist** (favoritos), **testimonios** con nombres completos e icono de cabecera y **reseñas** con estrellas, distribución, «compra verificada» y moderación.
 - SEO: metadata por producto, Open Graph, JSON-LD `Product`, `sitemap.xml`, `robots.txt`, páginas 404 y de error.
 
 **Pagos** (`api/src/modules/payments`)

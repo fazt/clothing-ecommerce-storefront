@@ -1,32 +1,32 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, MessageSquareQuote, Star } from "lucide-react";
 
 const testimonials = [
   {
-    name: "Sarah M.",
+    name: "Sarah Mitchell",
     verified: true,
     rating: 5,
     body:
       "“I'm blown away by the quality and style of the clothes I received from Shop.co. From casual wear to elegant dresses, every piece I've bought has exceeded my expectations.”",
   },
   {
-    name: "Alex K.",
+    name: "Alex Kim",
     verified: true,
     rating: 5,
     body:
       "“Finding clothes that align with my personal style used to be a challenge until I discovered Shop.co. The range of options they offer is truly remarkable, catering to a variety of tastes and occasions.”",
   },
   {
-    name: "James L.",
+    name: "James Lawson",
     verified: true,
     rating: 5,
     body:
       "“As someone who's always on the lookout for unique fashion pieces, I'm thrilled to have stumbled upon Shop.co. The selection of clothes is not only diverse but also on-point with every trend.”",
   },
   {
-    name: "Marta S.",
+    name: "Marta Sánchez",
     verified: true,
     rating: 5,
     body:
@@ -42,8 +42,13 @@ export function Testimonials() {
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
       <header className="mb-10 flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
-        <h2 className="font-integral text-[32px] md:text-[48px] leading-none">
-          Our happy customers
+        <h2 className="font-integral inline-flex items-center gap-3 text-[32px] md:text-[48px] leading-none">
+          <MessageSquareQuote
+            className="h-8 w-8 shrink-0 md:h-11 md:w-11"
+            strokeWidth={2}
+            aria-hidden
+          />
+          <span>Our happy customers</span>
         </h2>
         <div className="flex gap-2">
           <button

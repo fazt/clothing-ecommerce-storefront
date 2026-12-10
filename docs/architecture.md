@@ -214,6 +214,10 @@ app/
     └── layout.tsx     shell compartido (sidebar + header)
 ```
 
+Componentes destacados de portada (`web/src/components/`):
+- **`hero.tsx` (`Hero`)**: Client Component tipo carrusel con 3 slides por defecto (`DEFAULT_SLIDES`) y prop opcional `slides?: HeroSlide[]` pensada para conectarse a un origen dinámico/CMS más adelante. Incluye autoplay cada 6 s con pausa automática en hover/foco y respeto a `prefers-reduced-motion`, botón de pausa/reanudación, indicadores pill, contador, navegación por teclado (`ArrowLeft`/`ArrowRight`) y swipe táctil.
+- **`testimonials.tsx` (`Testimonials`)**: carrusel de reseñas destacadas con icono `MessageSquareQuote` (`lucide-react`) antes del título y nombres completos de clientes sin abreviaciones.
+
 ## Persistencia del carrito
 
 - `CartProvider` (Context + useReducer) en `(store)/layout.tsx`.

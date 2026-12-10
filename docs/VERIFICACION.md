@@ -1,17 +1,24 @@
-# Verificación pendiente (v3)
+# Verificación (v3 y rama `develop`)
 
-La versión 3 se escribió en **modo solo escritura** (2026-10-17): no se instalaron dependencias ni se
-ejecutó nada (ni typecheck, ni build, ni tests, ni Docker, ni navegador). Esta lista es lo que hay que
-comprobar al levantarla por primera vez, en este orden.
+La versión 3 se escribió inicialmente en **modo solo escritura** (2026-10-17). Abajo se mantiene la
+lista de comprobación y el registro de lo ya verificado en la rama `develop`.
+
+## Registro de verificaciones recientes (2026-12-10, rama `develop`)
+
+- [x] **Lockfile y dependencias**: `pnpm-lock.yaml` presente y validado con `--frozen-lockfile` en `ecommerce-web` y `ecommerce-api`.
+- [x] **Web (`ecommerce-web`)**: `pnpm --filter ecommerce-web typecheck`, `lint` y `build` (Next.js 16.2.4 Turbopack) pasaron sin errores.
+- [x] **UI en navegador (`http://127.0.0.1:5226`)**:
+  - **Hero Carousel** (`web/src/components/hero.tsx`): verificados los 3 slides, transición anterior/siguiente, bucle infinito, indicadores pill, pausa/reanudación, 3 estadísticas alineadas en una sola fila y controles visibles sobre el pliegue (`1280×712`), con todas las imágenes cargando sin errores de consola.
+  - **Testimonios** (`web/src/components/testimonials.tsx`): verificado el icono `MessageSquareQuote` antes de `"Our happy customers"` y los nombres completos sin abreviaciones (`Sarah Mitchell`, `Alex Kim`, `James Lawson`, `Marta Sánchez`).
+- [x] **Base de datos y tests de API (`ecommerce-api`)**: PostgreSQL 16 levantado con `pnpm db:up`, 12 migraciones aplicadas sobre `atelier_test` y `pnpm --filter ecommerce-api test` en verde (**3 archivos, 22 / 22 tests**: `checkout.test.ts` 9, `pricing.test.ts` 7, `auth.test.ts` 6).
+- [ ] **Pendiente**: flujos end-to-end en navegador con `api` + seed activos, prueba completa de Docker de producción (`docker-compose.prod.yml`) y regeneración de capturas en `docs/screenshots/`.
 
 ## 0. Lockfile y dependencias
 
-El repo pasó de `npm` (un `package-lock.json` por sub-app, borrados) a un **workspace pnpm** en la raíz.
-No hay `pnpm-lock.yaml` todavía: los Dockerfiles usan `--frozen-lockfile` y fallarán hasta generarlo.
+El repo pasó de `npm` (un `package-lock.json` por sub-app, borrados) a un **workspace pnpm** en la raíz (`pnpm-lock.yaml` ya generado).
 
 ```bash
-pnpm install                 # genera pnpm-lock.yaml y el cliente Prisma (postinstall)
-git add pnpm-lock.yaml && git commit -m "chore: lockfile de pnpm"
+pnpm install                 # instala dependencias y genera el cliente Prisma (postinstall)
 ```
 
 Cambios de versión mayores escritos sin instalar (revisar que resuelvan):
@@ -58,18 +65,18 @@ El `diff` debe salir **vacío**. La migración `20261017230000_checkout_multipro
 
 Después: `pnpm db:seed` y revisar el conteo que imprime (7 productos, ~120 variantes, 13 órdenes, 9 reseñas).
 
-## 3. Tests
+## 3. Tests (verificados: 22 / 22 en verde)
 
 ```bash
 pnpm --filter ecommerce-api test
 ```
 
-- `test/auth.test.ts`: login, 401/403/404, token de reset hasheado, **cambio de contraseña invalida sesiones**.
-- `test/checkout.test.ts`: cotización en servidor, variante obligatoria, **8 compras simultáneas de 3 unidades
+- `test/auth.test.ts` (6 tests): login, 401/403/404, token de reset hasheado, **cambio de contraseña invalida sesiones**.
+- `test/checkout.test.ts` (9 tests): cotización en servidor, variante obligatoria, **8 compras simultáneas de 3 unidades
   → 3 órdenes** (sin sobreventa), **límite de cupón atómico**, pago simulado aprobado/rechazado (stock y cupón
   devueltos), orden ajena → 404, vencimiento que libera una sola vez, **webhook de Stripe firmado e idempotente**,
   reembolso desde el panel.
-- `test/pricing.test.ts`: reglas de cupones y firmas de Stripe / Mercado Pago.
+- `test/pricing.test.ts` (7 tests): reglas de cupones y firmas de Stripe / Mercado Pago.
 
 Si el test de concurrencia falla por timeouts, subir el pool del adapter (`PrismaPg({ connectionString, max: 20 })`).
 
