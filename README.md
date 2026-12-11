@@ -8,11 +8,9 @@ una plantilla de maqueta.
 
 ![Storefront](docs/screenshots/home.png)
 
-> **Estado:** la versión 3 (checkout multi-pasarela, envíos, reseñas, wishlist, Docker) ya tiene
-> lockfile, `typecheck`, `lint`, `build` de `web` y los **22 tests de API** verificados (ver
-> [`docs/VERIFICACION.md`](docs/VERIFICACION.md)). Las capturas de abajo corresponden a la versión anterior.
-
 ## Capturas
+
+> Nota: las capturas de abajo corresponden a la versión anterior; las pantallas nuevas de v3 (hero carrusel, checkout multi-pasarela, pago simulado, confirmación, reseñas, favoritos, panel de reseñas, métodos de envío y ajustes de pasarelas) están pendientes de captura. Ver [`docs/VERIFICACION.md`](docs/VERIFICACION.md).
 
 ### Storefront
 
@@ -45,11 +43,6 @@ una plantilla de maqueta.
 | Clientes | Command palette (`Ctrl+K`) |
 |---|---|
 | ![Clientes](docs/screenshots/dashboard-customers.png) | ![Command palette](docs/screenshots/command-palette.png) |
-
-### Capturas pendientes (se generan en la fase de comprobación)
-
-Hero carrusel · checkout con dirección, envío, cupón y selector de pasarela · pantalla de pago simulado ·
-confirmación · reseñas en el detalle de producto · favoritos · panel de reseñas · métodos de envío · ajustes de pasarelas.
 
 ## Funcionalidades
 
@@ -133,7 +126,9 @@ pnpm typecheck && pnpm lint && pnpm build
 
 Cupones de demo: `BIENVENIDA10` (10 %), `VERANO25` (25 % desde $60), `ENVIOGRATIS`, `AHORRA20` ($20 desde $100, 3 usos).
 
-## Producción (Docker)
+## Producción (Docker y Railway)
+
+### Docker Compose (un solo origen con nginx)
 
 ```bash
 cp .env.prod.example .env.prod       # cambia POSTGRES_PASSWORD y JWT_SECRET; agrega las claves de pago
@@ -144,7 +139,14 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod exec api ./node_m
 
 Queda en `PUBLIC_URL` (por defecto `http://127.0.0.1:8126`): nginx sirve la web y enruta `/api` y `/uploads`
 a la API en el mismo origen, así que la cookie de sesión no necesita `COOKIE_DOMAIN`. La API aplica las
-migraciones al arrancar. Detrás de HTTPS deja `COOKIE_SECURE=true`.
+migraciones al arrancar (`api/docker-entrypoint.sh`). Detrás de HTTPS deja `COOKIE_SECURE=true`.
+
+### Railway
+
+El monorepo incluye [`api/railway.json`](api/railway.json) y [`web/railway.json`](web/railway.json) para desplegar
+ambos servicios usando los `Dockerfile` desde la raíz del repositorio (con healthcheck `/api/health` para la API).
+Si `web` y `api` viven en subdominios distintos (p. ej. `tu-dominio.com` y `api.tu-dominio.com`), configura
+`CORS_ORIGINS` y `COOKIE_DOMAIN` en la API y `NEXT_PUBLIC_API_URL` en tiempo de build de `web`.
 
 ### Webhooks a configurar en cada pasarela
 
@@ -190,18 +192,19 @@ Todas están documentadas en [`api/.env.example`](api/.env.example), [`web/.env.
 │   │       └── payments/     # PaymentProvider + stripe · paypal · mercadopago · simulated,
 │   │                         # pricing (cotización y cupones), checkout.service, webhooks
 │   ├── test/                 # Vitest + Supertest (auth, checkout, concurrencia, webhooks)
-│   └── Dockerfile
-├── web/                      # Next.js 16: (store), (auth), dashboard
-├── cli/                      # CLI `ecom`
-├── mcp/                      # servidor MCP sobre la API
+│   └── Dockerfile · railway.json
+├── web/                      # Next.js 16: (store), (auth), dashboard · Dockerfile · railway.json
+├── cli/                      # CLI `ecom` (ver cli/README.md)
+├── mcp/                      # servidor MCP sobre la API (ver mcp/README.md)
 ├── deploy/nginx.conf         # proxy de producción (un solo origen)
 ├── docker-compose.yml        # Postgres de desarrollo
 ├── docker-compose.prod.yml   # db + api + web + nginx
-└── docs/                     # arquitectura, base de datos, verificación y capturas
+└── docs/                     # arquitectura, diagramas, base de datos, verificación y capturas
 ```
 
-Más detalle: [`docs/architecture.md`](docs/architecture.md), [`docs/database.md`](docs/database.md) y
-[`docs/VERIFICACION.md`](docs/VERIFICACION.md).
+Más detalle: [`docs/architecture.md`](docs/architecture.md), [`docs/architecture-diagram.md`](docs/architecture-diagram.md),
+[`docs/database.md`](docs/database.md), [`docs/VERIFICACION.md`](docs/VERIFICACION.md),
+[`cli/README.md`](cli/README.md) y [`mcp/README.md`](mcp/README.md).
 
 ## En qué se diferencia de otras plantillas de tienda
 

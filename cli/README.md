@@ -4,14 +4,15 @@ CLI para operar la API (`api/`) desde la terminal: catálogo, pedidos, clientes,
 
 ## Instalación
 
+Desde la raíz del monorepo (`pnpm` 9+):
+
 ```bash
-cd cli
-npm install
-npm run build
-npm link            # deja disponible el comando `ecom`
+pnpm install
+pnpm --filter ecommerce-cli build
+pnpm --filter ecommerce-cli exec npm link   # opcional: deja disponible el comando `ecom`
 ```
 
-Sin `npm link`: `node dist/index.js <comando>`, o en desarrollo `npm run dev -- <comando>`.
+Sin enlace global: `node cli/dist/index.js <comando>`, o en desarrollo `pnpm --filter ecommerce-cli dev -- <comando>`.
 
 ## Primeros pasos
 
@@ -42,13 +43,13 @@ Cada URL guarda su propia sesión, así que un login en staging nunca se envía 
 | `products` · `categories` · `customers` · `discounts` · `users` | `list` · `get <id>` · `create` · `update <id>` · `delete <id>` |
 | `orders` | `list` · `get <id>` · `status <id> <estado>` · `create` · `delete <id>` |
 | `analytics` | Métricas de los últimos 30 días, ventas diarias y top productos |
-| `payments methods` · `payments checkout <stripe\|paypal> --item <id>:<cant>` | Pasarelas y enlace de pago |
+| `payments methods` · `payments checkout <stripe\|paypal\|mercadopago\|simulated>` | Pasarelas activas y creación de pedido con enlace de pago (`--item`, `--name`, `--address`, `--city`, opcionales `--coupon`, `--shipping-method`, `--country`) |
 | `newsletter subscribe <email>` | Alta en el newsletter |
 | `upload <archivo> [--folder products\|categories\|avatars]` | Sube una imagen y devuelve su URL |
 | `request <método> <ruta> [-d json] [-q k=v]` | Petición cruda a la API con la sesión actual |
 | `health` · `config show` · `config set-url <url>` | Diagnóstico y configuración |
 
-`ecom <comando> --help` lista todas las opciones. Los comandos de admin requieren una sesión con rol `ADMIN`.
+`ecom <comando> --help` lista todas las opciones. Los comandos de admin requieren una sesión con rol `ADMIN`. Para operar los módulos nuevos de v3 (`shipping-methods`, `me/wishlist`, `reviews` o reembolsos `POST /orders/:id/refund`) puedes usar `ecom request`.
 
 ### Listados
 
@@ -91,7 +92,7 @@ ecom --json products ls --all | jq '.data[] | select(.stock == 0) | .name'
 
 ## Cómo se autentica
 
-La API devuelve el JWT solo como cookie HttpOnly (`auth-token`). `ecom login` lo lee de la cabecera `Set-Cookie`, lo guarda y lo envía después como `Authorization: Bearer`, que la API también acepta. `logout` borra el token local; como el JWT no tiene estado en el servidor, sigue siendo válido hasta que caduca (`JWT_EXPIRES_IN`).
+La API devuelve el JWT solo como cookie HttpOnly (`auth-token`). `ecom login` lo lee de la cabecera `Set-Cookie`, lo guarda y lo envía después como `Authorization: Bearer`, que la API también acepta. `logout` borra el token local; el JWT sigue siendo válido hasta que caduca (`JWT_EXPIRES_IN`) o hasta que se cambia/restablece la contraseña (lo que incrementa `tokenVersion` e invalida sesiones previas).
 
 ## Estructura
 

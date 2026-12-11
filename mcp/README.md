@@ -4,8 +4,11 @@ Servidor MCP (stdio) que expone la API como herramientas para Claude Code, Codex
 
 ## Instalación
 
+Desde la raíz del monorepo (`pnpm` 9+):
+
 ```bash
-cd mcp && npm install && npm run build
+pnpm install
+pnpm --filter ecommerce-mcp build
 ```
 
 En este repo ya está registrado en `.mcp.json` (servidor `ecommerce`, apuntando a `http://127.0.0.1:4057`). Claude Code lo detecta al abrir el proyecto desde la raíz. Para Codex:
